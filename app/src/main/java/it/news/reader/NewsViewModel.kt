@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class NewsViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("news", Context.MODE_PRIVATE)
@@ -20,7 +22,23 @@ class NewsViewModel(app: Application) : AndroidViewModel(app) {
     var loading by mutableStateOf(false)
         private set
 
+    var openArticle by mutableStateOf<Article?>(null)
+        private set
+    var reader by mutableStateOf<ReaderState>(ReaderState.Loading)
+        private set
+
     init { refresh() }
+
+    fun open(a: Article) {
+        openArticle = a
+        reader = ReaderState.Loading
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { ArticleReader.load(a.link) }.getOrNull() }
+            if (openArticle?.link == a.link) reader = if (r != null) ReaderState.Ok(r) else ReaderState.Failed
+        }
+    }
+
+    fun close() { openArticle = null }
 
     private fun loadSelected(): Set<Category> {
         val s = prefs.getStringSet("cats", null)

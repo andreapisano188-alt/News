@@ -32,9 +32,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsScreen(vm: NewsViewModel = viewModel()) {
+    val open = vm.openArticle
+    if (open != null) ReaderScreen(vm, open) else ListScreen(vm)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ListScreen(vm: NewsViewModel) {
     var showCats by remember { mutableStateOf(false) }
     val ctx = LocalContext.current
     val shown = vm.articles.filter { vm.region == null || it.region == vm.region }
@@ -63,9 +69,7 @@ fun NewsScreen(vm: NewsViewModel = viewModel()) {
             }
             LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(shown, key = { it.link }) { a ->
-                    Card(Modifier.fillMaxWidth().clickable {
-                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.link)))
-                    }) {
+                    Card(Modifier.fillMaxWidth().clickable { vm.open(a) }) {
                         Column(Modifier.padding(14.dp)) {
                             Text(a.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             if (a.summary.isNotBlank()) {
