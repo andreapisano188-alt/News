@@ -17,6 +17,7 @@ class NewsViewModel(app: Application) : AndroidViewModel(app) {
     var selected by mutableStateOf(loadSelected())
         private set
     var region by mutableStateOf<Region?>(null)
+    var category by mutableStateOf<Category?>(null)
     var articles by mutableStateOf<List<Article>>(emptyList())
         private set
     var loading by mutableStateOf(false)
@@ -48,6 +49,7 @@ class NewsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggle(c: Category) {
+        if (c in selected && category == c) category = null
         selected = if (c in selected) selected - c else selected + c
         prefs.edit().putStringSet("cats", selected.map { it.name }.toSet()).apply()
         refresh()

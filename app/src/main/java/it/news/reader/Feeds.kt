@@ -12,7 +12,7 @@ data class Feed(val name: String, val url: String, val category: Category, val r
 
 data class Article(
     val title: String, val link: String, val summary: String, val source: String,
-    val category: Category, val region: Region, val date: Long
+    val category: Category, val region: Region, val date: Long, val image: String? = null
 )
 
 private fun f(n: String, u: String, c: Category, r: Region) = Feed(n, u, c, r)

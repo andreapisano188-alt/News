@@ -54,7 +54,7 @@ fun ReaderScreen(vm: NewsViewModel, a: Article) {
                 item {
                     Text(a.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
                 }
-                s.content.image?.let { img ->
+                (s.content.image ?: a.image)?.let { img ->
                     item {
                         AsyncImage(
                             model = img, contentDescription = null,
